@@ -44,7 +44,8 @@ async function addFiles(files){
   document.querySelector('#upload-title').textContent=`${selectedFiles.length} file${selectedFiles.length===1?'':'s'} added`;
   statusLine.textContent='Files are stored locally. Set clip order and trim points, then create your edit.';
 }
-videoPlayer.addEventListener('loadedmetadata',()=>{const seconds=videoPlayer.duration;if(Number.isFinite(seconds)){const mins=Math.floor(seconds/60).toString().padStart(2,'0');const secs=Math.floor(seconds%60).toString().padStart(2,'0');document.querySelector('#duration').textContent=`${mins}:${secs}`}});
+videoPlayer.addEventListener('loadedmetadata',updateDurationDisplay);
+function updateDurationDisplay(){const seconds=selectedFiles.filter(isVideoItem).reduce((total,item)=>{const end=Number(item.trimEnd)>0?Math.min(Number(item.trimEnd),Number(item.duration)||Number(item.trimEnd)):Number(item.duration)||0;return total+Math.max(0,end-(Number(item.trimStart)||0))},0);const mins=Math.floor(seconds/60).toString().padStart(2,'0');const secs=Math.floor(seconds%60).toString().padStart(2,'0');document.querySelector('#duration').textContent=`${mins}:${secs}`}
 prompt.addEventListener('input',()=>document.querySelector('#char-count').textContent=`${prompt.value.length} / 500`);
 document.querySelector('#create').addEventListener('click',async()=>{
   const mode=document.querySelector('.mode.active').dataset.mode;
@@ -89,6 +90,7 @@ function renderMediaList(){
   document.querySelector('#voice-track').value=voiceItems.some(item=>item.id===voiceSelection)?voiceSelection:'';
   document.querySelector('#voice-track').disabled=voiceItems.length===0;
   const subtitleItems=selectedFiles.filter(isSubtitleItem);document.querySelector('#subtitle-track').innerHTML='<option value="">No subtitle track</option>'+subtitleItems.map(item=>`<option value="${item.id}">${escapeHtml(item.name)}</option>`).join('');document.querySelector('#subtitle-track').value=subtitleItems.some(item=>item.id===subtitleSelection)?subtitleSelection:'';document.querySelector('#subtitle-track').disabled=subtitleItems.length===0;
+  updateDurationDisplay();
 }
 clipList.addEventListener('click',event=>{
   const remove=event.target.closest('[data-remove]');
@@ -96,8 +98,8 @@ clipList.addEventListener('click',event=>{
   const preview=event.target.closest('[data-preview]');if(preview){const video=selectedFiles.find(item=>item.id===preview.dataset.preview);if(video)previewClip(video);return}
   const move=event.target.closest('[data-move]');if(move){const videoIndexes=selectedFiles.map((item,index)=>isVideoItem(item)?index:-1).filter(index=>index>=0);const current=videoIndexes.findIndex(index=>selectedFiles[index].id===move.dataset.id);const other=current+(move.dataset.move==='up'?-1:1);if(current<0||other<0||other>=videoIndexes.length)return;const a=videoIndexes[current],b=videoIndexes[other];[selectedFiles[a],selectedFiles[b]]=[selectedFiles[b],selectedFiles[a]];renderMediaList()}
 });
-clipList.addEventListener('input',event=>{const field=event.target.closest('[data-trim]');if(!field)return;const item=selectedFiles.find(file=>file.id===field.dataset.id);if(!item)return;const value=Number(field.value);if(field.dataset.trim==='start')item.trimStart=Math.max(0,Number.isFinite(value)?value:0);else item.trimEnd=Number.isFinite(value)&&value>0?value:null;});
-function previewClip(item){if(activeUrl&&item.file)URL.revokeObjectURL(activeUrl);activeUrl=item.file?URL.createObjectURL(item.file):`/api/media/${item.id}`;videoPlayer.src=activeUrl;timeline.classList.add('hidden');videoPreview.classList.remove('hidden');videoPlayer.load()}
+clipList.addEventListener('input',event=>{const field=event.target.closest('[data-trim]');if(!field)return;const item=selectedFiles.find(file=>file.id===field.dataset.id);if(!item)return;const value=Number(field.value);if(field.dataset.trim==='start')item.trimStart=Math.max(0,Number.isFinite(value)?value:0);else item.trimEnd=Number.isFinite(value)&&value>0?value:null;updateDurationDisplay()});
+function previewClip(item){if(activeUrl.startsWith('blob:'))URL.revokeObjectURL(activeUrl);activeUrl=item.file?URL.createObjectURL(item.file):`/api/media/${item.id}`;videoPlayer.src=activeUrl;timeline.classList.add('hidden');videoPreview.classList.remove('hidden');videoPlayer.load()}
 document.querySelector('#music-volume').addEventListener('input',event=>document.querySelector('#music-volume-output').value=`${event.target.value}%`);
 document.querySelector('#generate-music').addEventListener('click',async()=>{
   const musicPrompt=document.querySelector('#music-prompt').value.trim();

@@ -10,6 +10,7 @@ const STORAGE = path.join(ROOT, 'storage');
 const UPLOADS = path.join(STORAGE, 'uploads');
 const EXPORTS = path.join(STORAGE, 'exports');
 const PROJECTS = path.join(STORAGE, 'projects');
+let blenderRenderActive = false;
 const PORT = Number(process.env.PORT || 4173);
 const HOST = '127.0.0.1';
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
@@ -404,6 +405,7 @@ function runBlender(executable, args) {
 }
 
 async function handleGenerateBlender(request, response) {
+  if (blenderRenderActive) return sendJson(response, 409, { error: 'A local Blender render is already running. Wait for it to finish first.' });
   let input;
   try { input = await readJson(request); } catch (error) { return sendJson(response, 400, { error: error.message }); }
   const prompt = typeof input.prompt === 'string' ? input.prompt.trim().slice(0, 500) : '';
@@ -421,6 +423,7 @@ async function handleGenerateBlender(request, response) {
   const id = randomUUID();
   const name = `ClipPilot-Cartoon-${id.slice(0, 8)}.mp4`;
   const outputPath = path.join(UPLOADS, `${id}.mp4`);
+  blenderRenderActive = true;
   try {
     await runBlender(executable, ['-b', '-t', '6', '--python', script, '--', '--prompt', prompt, '--output', outputPath]);
     if (!fs.existsSync(outputPath)) throw new Error('Blender finished without an MP4 output.');
@@ -428,7 +431,7 @@ async function handleGenerateBlender(request, response) {
   } catch (error) {
     fs.rmSync(outputPath, { force: true });
     sendJson(response, 500, { error: error.message });
-  }
+  } finally { blenderRenderActive = false; }
 }
 
 function listProjects() {
@@ -495,4 +498,5 @@ const server = http.createServer(async (request, response) => {
   serveFile(request, response, target);
 });
 
-server.listen(PORT, HOST, () => console.log(`ClipPilot is running at http://${HOST}:${PORT}`));
+if (require.main === module) server.listen(PORT, HOST, () => console.log(`ClipPilot is running at http://${HOST}:${PORT}`));
+module.exports = { server };

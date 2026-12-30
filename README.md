@@ -1,6 +1,6 @@
 # ClipPilot
 
-ClipPilot is a Windows-first video editing studio in development. It has two starting points: edit footage you provide, or generate a short video from a prompt. Local editing runs through FFmpeg. Optional cloud actions use Google AI Studio and Kie.ai keys stored on this computer.
+ClipPilot is a Windows-first video editing studio in development. Footage editing and procedural Blender animation run locally without API keys. Optional cloud features are separate and may require provider billing.
 
 ## Run locally
 
@@ -17,9 +17,11 @@ Never put API keys into `.env.example`, browser code, prompts, screenshots, or G
 - Studio, My projects, Brand kit, AI services, help, shortcuts, and workspace/profile menus
 - Local project save/open, with media references kept under `storage/`
 - Multi-file video/audio upload and preview
-- Local FFmpeg render of the selected first video clip to vertical, landscape, or square MP4
+- Local FFmpeg assembly of up to 30 video clips, with per-clip trim in/out points and clip reordering
+- Local MP4 export to vertical, landscape, or square format
 - Optional light color polish
 - Background audio mixing from an uploaded audio file, with a volume control
+- A free Blender cartoon scene button that renders locally and adds the result to the edit timeline; prompt keywords choose a city/river, forest, or night palette
 - Google AI Studio prompt-to-video generation (8-second, 720p clip) when `GEMINI_API_KEY` is configured
 - Google AI Studio synthetic voiceover generation from a script when `GEMINI_API_KEY` is configured
 - Google AI Studio speech transcription with word-level timing; generated SRT captions can be downloaded and burned into the render
@@ -29,19 +31,20 @@ Never put API keys into `.env.example`, browser code, prompts, screenshots, or G
 
 ## Free local 3D animation demo
 
-The Blender demo is a procedural scene rendered on this computer without a cloud API key. It creates a 15-second portrait animation with a sunrise, river, distant skyline, and moving boat, then combines the frames into an MP4 with FFmpeg:
+The Blender demo is a procedural scene rendered on this computer without a cloud API key. It creates a 15-second portrait cartoon with a tiny duck, boat, river and either a city or forest backdrop. Night keywords select a moonlit palette. The app button adds the result to the local edit timeline.
+
+To run the generator directly:
 
 ```powershell
 blender -b -t 6 --python scripts/generate_blender_demo.py
 ```
 
-The result is written to `storage/exports/ClipPilot-Blender-Dhaka-15s.mp4`. This is a code-defined 3D scene template; arbitrary prompt-to-video generation and prompt-driven scene building are not yet part of the app.
+The result is written to `storage/exports/ClipPilot-Blender-Dhaka-15s.mp4`. This is a template-based procedural 3D scene; it does not understand arbitrary stories like a paid video model.
 
 Generated media is saved in local project storage. Prompt-to-video sends the prompt to Google AI Studio. Voice generation sends the narration script to Google AI Studio. Subtitle generation extracts and sends the selected clip's audio to Google AI Studio for transcription. Music generation sends its music prompt to Kie.ai. The footage itself is not uploaded by subtitle generation.
 
 ## Still to build
 
-- Multi-clip assembly, trimming, transitions, and timeline editing
 - Scene understanding and prompt-directed footage selection
 - Voiceover timing controls and separate audio levels in the interface
 - Prompt-to-video reference image/video upload and longer-form scene assembly
