@@ -1,0 +1,12 @@
+{
+  "name": "clipilot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A prompt-driven AI video editing studio",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
