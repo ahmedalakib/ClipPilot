@@ -18,7 +18,7 @@ document.querySelectorAll('.mode').forEach(button=>button.addEventListener('clic
   document.querySelector('#upload-title').textContent=isPrompt?'Optional: add reference footage':'Drop your footage here';
   document.querySelector('#upload-hint').textContent=isPrompt?'Cloud generation needs a working paid API connection':'Add video clips and audio to your project';
   document.querySelector('#prompt-label').textContent=isPrompt?'Describe the cloud-generated video':'Tell ClipPilot how to edit';
-  prompt.placeholder=isPrompt?'Example: A 15-second portrait video of a paper boat sailing through a glowing storybook river at sunset.':'Example: Join my clips in order, keep the strongest moments, and make a warm vertical travel recap.';
+  prompt.placeholder=isPrompt?'Example: A 15-second portrait video of a paper boat sailing through a glowing storybook river at sunset.':'Example: Join my clips in order, make it warm and cinematic, and use slow motion.';
 }));
 browse.addEventListener('click',()=>fileInput.click());
 fileInput.addEventListener('change',event=>addFiles([...event.target.files]));
@@ -59,6 +59,7 @@ document.querySelector('#create').addEventListener('click',async()=>{
     finally{button.disabled=false;button.innerHTML='<span>✧</span> Create my edit <span class="arrow">→</span>'}
     return;
   }
+  applyPromptFormat();
   const clip=selectedFiles.find(isVideoItem);
   if(!clip){statusLine.textContent='Add at least one video clip. Audio files can be added as references for now.';return}
   const button=document.querySelector('#create');
@@ -66,13 +67,14 @@ document.querySelector('#create').addEventListener('click',async()=>{
   try {
     const music=document.querySelector('#music-track').value;
     const videoClips=selectedFiles.filter(isVideoItem).map(item=>({id:item.id,start:Number(item.trimStart)||0,end:Number(item.trimEnd)||null}));
-    const response=await fetch('/api/render',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clips:videoClips,format:document.querySelector('#format').value,colorPolish:document.querySelector('#color').checked,musicEnabled:document.querySelector('#music').checked,musicId:music,musicVolume:Number(document.querySelector('#music-volume').value),voiceEnabled:document.querySelector('#voice').checked,voiceId:document.querySelector('#voice-track').value,voiceVolume:100,subtitlesEnabled:document.querySelector('#subtitles').checked,subtitleId:document.querySelector('#subtitle-track').value})});
+    const response=await fetch('/api/render',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({clips:videoClips,prompt:prompt.value,format:document.querySelector('#format').value,colorPolish:document.querySelector('#color').checked,musicEnabled:document.querySelector('#music').checked,musicId:music,musicVolume:Number(document.querySelector('#music-volume').value),voiceEnabled:document.querySelector('#voice').checked,voiceId:document.querySelector('#voice-track').value,voiceVolume:100,subtitlesEnabled:document.querySelector('#subtitles').checked,subtitleId:document.querySelector('#subtitle-track').value})});
     const result=await response.json();
     if(!response.ok)throw new Error(result.error||'Render failed.');
     statusLine.innerHTML=`Render complete. <a class="download-link" href="${result.url}">Download ${escapeHtml(result.name)}</a>`;
   } catch(error) { statusLine.textContent=`Render failed: ${error.message}`; }
   finally { button.disabled=false;button.innerHTML='<span>✧</span> Create my edit <span class="arrow">→</span>'; }
 });
+function applyPromptFormat(){const text=prompt.value.toLowerCase();if(/\b(shorts?|reels?|vertical|portrait)\b/.test(text))document.querySelector('#format').value='portrait';else if(/\b(landscape|horizontal|long[- ]form|youtube long)\b/.test(text))document.querySelector('#format').value='landscape';else if(/\bsquare\b/.test(text))document.querySelector('#format').value='square'}
 function formatBytes(bytes){if(bytes<1024*1024)return `${Math.max(1,Math.round(bytes/1024))} KB`;return `${(bytes/(1024*1024)).toFixed(1)} MB`}
 function escapeHtml(value){return value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
 

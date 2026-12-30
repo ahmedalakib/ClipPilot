@@ -20,6 +20,7 @@ Never put API keys into `.env.example`, browser code, prompts, screenshots, or G
 - Local FFmpeg assembly of up to 30 video clips, with per-clip trim in/out points and clip reordering
 - Local MP4 export to vertical, landscape, or square format
 - Optional light color polish
+- Local edit prompt rules for portrait/landscape/square intent, warm/cool/monochrome/vivid looks, and slow motion or 2x speed
 - Background audio mixing from an uploaded audio file, with a volume control
 - A free Blender cartoon scene button that renders locally and adds the result to the edit timeline; prompt keywords choose a city/river, forest, or night palette
 - Google AI Studio prompt-to-video generation (8-second, 720p clip) when `GEMINI_API_KEY` is configured

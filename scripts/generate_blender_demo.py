@@ -41,8 +41,12 @@ def sphere(name, location, scale, material, parent=None):
     obj.name = name
     obj.scale = scale
     obj.data.materials.append(material)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
     if parent:
         obj.parent = parent
+        obj.location = location
+    else:
         obj.location = location
     return obj
 

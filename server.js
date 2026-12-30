@@ -141,6 +141,9 @@ async function handleRender(request, response) {
   try { input = await readJson(request); } catch (error) { return sendJson(response, 400, { error: error.message }); }
   const format = FORMATS[input.format];
   if (!format) return sendJson(response, 400, { error: 'Choose a supported output format.' });
+  const editPrompt = typeof input.prompt === 'string' ? input.prompt.toLowerCase() : '';
+  const speed = /\b(slow motion|slow-mo|half speed|0\.5x)\b/.test(editPrompt) ? 0.5 : /\b(2x|double speed|fast forward)\b/.test(editPrompt) ? 2 : 1;
+  const colorHint = /\b(black and white|monochrome|grayscale)\b/.test(editPrompt) ? 'mono' : /\b(warm|golden|sunset)\b/.test(editPrompt) ? 'warm' : /\b(cool|blue tone)\b/.test(editPrompt) ? 'cool' : /\b(vivid|vibrant|punchy)\b/.test(editPrompt) ? 'vivid' : '';
   const videoExtensions = new Set(['.mp4', '.mov', '.webm', '.m4v', '.mkv']);
   const rawClips = Array.isArray(input.clips) && input.clips.length ? input.clips : [{ id: input.fileId, start: 0, end: null }];
   if (rawClips.length > 30) return sendJson(response, 400, { error: 'A local edit can include up to 30 video clips.' });
@@ -184,17 +187,21 @@ async function handleRender(request, response) {
   if (hasVoice) args.push('-i', path.join(UPLOADS, voice));
   for (let index = 0; index < clips.length; index++) {
     const clip = clips[index];
-    const filters = [`trim=start=${clip.start}:end=${clip.end}`, 'setpts=PTS-STARTPTS', `scale=${width}:${height}:force_original_aspect_ratio=increase`, `crop=${width}:${height}`, 'setsar=1', 'fps=30', 'format=yuv420p'];
+    const filters = [`trim=start=${clip.start}:end=${clip.end}`, `setpts=${1 / speed}*(PTS-STARTPTS)`, `scale=${width}:${height}:force_original_aspect_ratio=increase`, `crop=${width}:${height}`, 'setsar=1', 'fps=30', 'format=yuv420p'];
     if (input.colorPolish) filters.push('eq=contrast=1.04:saturation=1.08:brightness=0.01');
+    if (colorHint === 'mono') filters.push('hue=s=0');
+    else if (colorHint === 'warm') filters.push('colorbalance=rs=0.06:gs=0.02:bs=-0.05');
+    else if (colorHint === 'cool') filters.push('colorbalance=rs=-0.04:gs=0.01:bs=0.06');
+    else if (colorHint === 'vivid') filters.push('eq=contrast=1.08:saturation=1.22');
     if (index === 0 && hasSubtitle) filters.push(`subtitles='${escapeSubtitlePath(path.join(UPLOADS, subtitle))}'`);
     graph.push(`[${index}:v:0]${filters.join(',')}[v${index}]`);
     videoLabels.push(`[v${index}]`);
     if (clip.hasAudio) {
-      graph.push(`[${index}:a:0]atrim=start=${clip.start}:end=${clip.end},asetpts=PTS-STARTPTS,aresample=48000[a${index}]`);
+      graph.push(`[${index}:a:0]atrim=start=${clip.start}:end=${clip.end},asetpts=PTS-STARTPTS,atempo=${speed},aresample=48000[a${index}]`);
     } else {
       const silenceIndex = extraInput++;
-      args.push('-f', 'lavfi', '-t', String(clip.duration), '-i', 'anullsrc=r=48000:cl=stereo');
-      graph.push(`[${silenceIndex}:a:0]atrim=duration=${clip.duration},asetpts=PTS-STARTPTS[a${index}]`);
+      args.push('-f', 'lavfi', '-t', String(clip.duration / speed), '-i', 'anullsrc=r=48000:cl=stereo');
+      graph.push(`[${silenceIndex}:a:0]atrim=duration=${clip.duration / speed},asetpts=PTS-STARTPTS[a${index}]`);
     }
     audioLabels.push(`[a${index}]`);
   }
@@ -218,7 +225,7 @@ async function handleRender(request, response) {
   args.push('-filter_complex', graph.join(';'), '-map', '[basev]', '-map', mixLabels.length > 1 ? '[aout]' : '[basea]', '-shortest', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', outputPath);
   try {
     await runFfmpeg(args);
-    sendJson(response, 200, { name: outputName, url: `/api/exports/${outputName}` });
+    sendJson(response, 200, { name: outputName, url: `/api/exports/${outputName}`, duration: clips.reduce((sum, clip) => sum + clip.duration / speed, 0), speed, colorHint });
   } catch (error) {
     fs.rmSync(outputPath, { force: true });
     sendJson(response, 500, { error: error.message });
