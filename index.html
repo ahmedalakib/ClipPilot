@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10101a">
+  <title>ClipPilot — AI Video Studio</title>
+  <link rel="icon" href="public/brand/clipilot-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#home" aria-label="ClipPilot home"><img src="public/brand/clipilot-mark.svg" alt=""><span>Clip<span class="violet">Pilot</span></span></a>
+    <div class="workspace"><span class="workspace-icon">C</span><span><b>Creator workspace</b><small>Personal plan</small></span><span class="chevron">⌄</span></div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav><a class="nav-item active" href="#home"><span>▦</span> Studio</a><a class="nav-item" href="#projects"><span>▤</span> My projects</a><a class="nav-item" href="#brand"><span>◈</span> Brand kit <em>Soon</em></a></nav>
+    <div class="side-bottom"><div class="cloud-status"><i></i><span><b>AI services</b><small>Ready to connect</small></span></div><div class="profile"><span class="avatar">A</span><span><b>Creator</b><small>Local workspace</small></span><span class="dots">•••</span></div></div>
+  </aside>
+  <main class="main" id="home">
+    <header class="topbar"><div class="crumb">Studio <span>/</span> New video</div><div class="top-actions"><button class="quiet" type="button">⌘ &nbsp; Shortcuts</button><button class="help" type="button" aria-label="Help">?</button></div></header>
+    <section class="welcome"><div><div class="eyebrow"><span class="sparkle">✳</span> YOUR AI VIDEO WORKSPACE</div><h1>Make your next video<br><span>feel effortless.</span></h1><p>Bring your footage or start with an idea. ClipPilot helps shape it into a video ready to share.</p></div><div class="welcome-art" aria-hidden="true"><div class="orb orb-one"></div><div class="orb orb-two"></div><div class="art-play">▶</div><div class="art-wave">〰</div></div></section>
+    <section class="studio-grid">
+      <div class="setup-card">
+        <div class="card-heading"><div><span class="step">01</span><h2>Start your video</h2></div><span class="soft-tag">Choose a workflow</span></div>
+        <div class="mode-switch" role="tablist" aria-label="Video workflow"><button class="mode active" role="tab" aria-selected="true" data-mode="footage"><span class="mode-icon">▣</span><span><b>Edit my footage</b><small>Turn clips into a polished edit</small></span><i>✓</i></button><button class="mode" role="tab" aria-selected="false" data-mode="prompt"><span class="mode-icon">✧</span><span><b>Create from a prompt</b><small>Build a video around your idea</small></span><i>✓</i></button></div>
+        <div class="upload-zone" id="dropzone"><input id="file-input" type="file" accept="video/*,audio/*" multiple hidden><div class="upload-icon">↑</div><b id="upload-title">Drop your footage here</b><p id="upload-hint">Add video clips and audio to your project</p><button class="outline-btn" id="browse" type="button">Browse files</button><small class="file-note">MP4, MOV, WEBM · Multiple files supported</small></div>
+        <div class="prompt-wrap"><label for="creative-prompt"><span class="step">02</span><span id="prompt-label">Tell ClipPilot how to edit</span><span class="optional">Optional</span></label><textarea id="creative-prompt" rows="3" placeholder="Example: Make a fast, upbeat travel recap. Keep the best moments, add clean Bengali subtitles, and use warm cinematic colors."></textarea><div class="prompt-footer"><span>✧ &nbsp; Be specific about pacing, mood, and what to keep</span><span id="char-count">0 / 500</span></div></div>
+      </div>
+      <div class="preview-card">
+        <div class="card-heading"><div><span class="step">03</span><h2>Video settings</h2></div><span class="autosave"><i></i> Saved locally</span></div>
+        <label class="field-label" for="format">FORMAT</label><select id="format"><option value="portrait">Vertical · Shorts / Reels · 9:16</option><option value="landscape">Landscape · YouTube · 16:9</option><option value="square">Square · Social · 1:1</option></select>
+        <div class="feature-list"><div class="feature-row"><span class="feature-symbol">CC</span><span><b>Auto subtitles</b><small>Speech-matched captions</small></span><label class="toggle"><input type="checkbox" id="subtitles" checked><span></span></label></div><div class="feature-row"><span class="feature-symbol">♫</span><span><b>Background music</b><small>Fit music to the edit</small></span><label class="toggle"><input type="checkbox" id="music" checked><span></span></label></div><div class="feature-row"><span class="feature-symbol">◉</span><span><b>Voiceover</b><small>AI narration, if requested</small></span><label class="toggle"><input type="checkbox" id="voice"><span></span></label></div><div class="feature-row"><span class="feature-symbol">◐</span><span><b>Color polish</b><small>Consistent look across clips</small></span><label class="toggle"><input type="checkbox" id="color" checked><span></span></label></div></div>
+        <button class="create-btn" id="create" type="button"><span>✧</span> Create my edit <span class="arrow">→</span></button><p class="privacy-note">Your media stays on this device in this preview. Cloud AI will be connected in a later build.</p>
+      </div>
+    </section>
+    <section class="timeline-card"><div class="timeline-top"><div><span class="step">04</span><h2>Preview timeline</h2></div><span class="duration" id="duration">00:00</span></div><div class="timeline-empty" id="timeline"><div class="timeline-icon">▤</div><span>Your clips will appear here</span><div class="track-line"><i></i></div></div><div class="video-preview hidden" id="video-preview"><video id="video-player" controls playsinline></video><div class="clip-list" id="clip-list"></div></div><div class="status-line" id="status" aria-live="polite">Add footage to see it in your preview.</div></section>
+    <footer>ClipPilot <span>·</span> Your idea, your edit.</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
